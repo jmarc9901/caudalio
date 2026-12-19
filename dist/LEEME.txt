@@ -1,0 +1,96 @@
+CAUDALIO 1.0
+============
+
+Monitor de ancho de banda por proceso para Windows 10/11 (64 bits).
+De "caudal" (flujo) + I/O: mide cuanto entra y sale, quien lo consume y
+permite poner techo a la subida de cada aplicacion.
+
+QUE HACE
+--------
+- Velocidad de descarga y subida en tiempo real de la tarjeta de red.
+- Consumo por aplicacion con nombre, ruta, editor y firma digital.
+- Historico en SQLite (7 dias por defecto) con exportacion a CSV.
+- Test de velocidad de la linea: latencia, jitter, bajada y subida.
+- Descubrimiento de dispositivos de la red local (IP, MAC, fabricante,
+  nombre y tipo).
+- Limite de SUBIDA por aplicacion con QoS de Windows.
+- Icono en la bandeja del sistema, cierre a bandeja y arranque con Windows.
+- Aviso de nuevas versiones publicadas en GitHub.
+
+INSTALACION
+-----------
+Instalador: ejecuta Caudalio-Setup-1.0.0.exe y sigue el asistente.
+Portable: ejecuta Caudalio.exe directamente; no necesita instalar nada.
+
+COMO EMPEZAR
+------------
+1. Ejecuta Caudalio.exe (o el acceso directo del instalador).
+2. Acepta el aviso de UAC: la captura por proceso necesita administrador.
+3. Deja la ventana abierta unos segundos: la tabla se llena sola.
+4. Usa la barra lateral para cambiar de seccion.
+5. Al cerrar la ventana la aplicacion sigue en la bandeja capturando.
+   Para salir del todo usa "Salir" en el menu del icono de la bandeja.
+
+REQUISITOS
+----------
+- Windows 10 u 11 de 64 bits.
+- Permisos de administrador.
+- Conexion a Internet solo para el test de velocidad, para descargar la
+  lista de fabricantes MAC la primera vez y para buscar actualizaciones.
+
+DATOS
+-----
+Todo se guarda en %LOCALAPPDATA%\Caudalio\
+  history.db        historico y configuracion de limites
+  app.log           registro de la aplicacion
+  settings.json     preferencias
+  oui-prefixes.txt  cache de fabricantes MAC
+
+Desinstalar o borrar el ejecutable no borra tus datos: la carpeta de datos
+se conserva hasta que la borres tu mismo (Ajustes > Borrar todo el historico
+borra el historico, no las preferencias).
+
+ACTUALIZACIONES
+---------------
+En Ajustes > Actualizaciones puedes comprobar si hay una version nueva.
+La descarga se abre en tu navegador desde la pagina de releases:
+https://github.com/jmarc9901/caudalio/releases
+
+LIMITACIONES HONESTAS
+---------------------
+- El limite de velocidad con QoS afecta solo al trafico de SUBIDA. Limitar la
+  descarga o redirigir trafico a otro equipo requiere un driver de kernel
+  firmado y no esta incluido.
+- El consumo por dispositivo de la red local no se puede ver desde este PC:
+  haria falta acceso al router (SNMP o API).
+- La captura por proceso mide payload IP; la cobertura ronda el 95-99% del
+  trafico de la tarjeta y se muestra en la barra de estado.
+- La captura se detiene solo si sales desde la bandeja o apagas el equipo.
+- El ejecutable no esta firmado con un certificado comercial: Windows
+  SmartScreen puede avisar la primera vez.
+
+DIAGNOSTICO
+-----------
+Caudalio.exe --smoke 10          captura 10 s y sale
+Caudalio.exe --smoke-ui C:\tmp   renderiza las vistas a PNG
+Caudalio.exe --smoke-speed       test de velocidad y sale
+Caudalio.exe --smoke-lan         escaneo de red y sale
+Caudalio.exe --smoke-qos <exe>   prueba un limite QoS y lo quita
+Caudalio.exe --smoke-history     consulta el historico y exporta CSV
+Caudalio.exe --smoke-startup     prueba la tarea de arranque
+Caudalio.exe --smoke-update      consulta GitHub Releases
+
+Si algo falla, revisa %LOCALAPPDATA%\Caudalio\app.log
+
+DESARROLLADOR
+-------------
+Juan Marcos Bravo Medina - JMarc
+Santiago de Cuba, Cuba
+https://github.com/jmarc9901/caudalio
+
+LICENCIA
+--------
+GNU Affero General Public License v3.0 (AGPL-3.0). Software libre: puedes
+usarlo, estudiarlo, modificarlo y redistribuirlo bajo los terminos de esa
+licencia. Para uso propietario sin obligaciones de la AGPL, contacta con el
+autor.

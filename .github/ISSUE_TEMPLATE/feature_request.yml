@@ -1,0 +1,44 @@
+name: Propuesta de función
+description: Idea o mejora para Caudalio
+title: "[Idea] "
+labels: ["mejora", "triaje"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema resuelve?
+      description: Describe la necesidad antes que la solución.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Cómo imaginas la función en la interfaz o en el motor.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - En vivo
+        - Histórico
+        - Red local
+        - Velocidad
+        - Límites (QoS)
+        - Ajustes / bandeja
+        - Instalador / despliegue
+        - Documentación
+        - Otra
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Recuerda que limitar la descarga o redirigir tráfico de forma garantizada
+        requiere un driver WFP firmado (ver README, roadmap fases 7 a 10).

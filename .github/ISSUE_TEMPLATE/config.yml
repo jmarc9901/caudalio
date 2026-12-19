@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Seguridad
+    url: https://github.com/jmarc9901/caudalio/security/advisories/new
+    about: Informa de vulnerabilidades en privado; no abras un issue público.
+  - name: Última versión
+    url: https://github.com/jmarc9901/caudalio/releases/latest
+    about: Descarga el ejecutable o el instalador más reciente.

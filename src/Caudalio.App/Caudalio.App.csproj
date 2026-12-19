@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Caudalio.App</RootNamespace>
+    <AssemblyName>Caudalio</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>Caudalio</Product>
+    <AssemblyTitle>Caudalio</AssemblyTitle>
+    <Authors>Juan Marcos Bravo Medina (JMarc)</Authors>
+    <Company>Juan Marcos Bravo Medina (JMarc)</Company>
+    <Copyright>Copyright (c) 2026 Juan Marcos Bravo Medina (JMarc) - Santiago de Cuba</Copyright>
+    <Description>Monitor de ancho de banda por proceso con historico, test de velocidad, descubrimiento de la red local y limites de subida con QoS.</Description>
+    <RepositoryUrl>https://github.com/jmarc9901/caudalio</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <NeutralLanguage>es</NeutralLanguage>
+    <PackageProjectUrl>https://github.com/jmarc9901/caudalio</PackageProjectUrl>
+    <!-- El manifiesto define PerMonitorV2 para WPF; WinForms solo se usa para el icono de bandeja. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms solo se usa para el icono de la bandeja; se quitan sus using implicitas para evitar ambiguedades con WPF. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Caudalio.Core\Caudalio.Core.csproj" />
+  </ItemGroup>
+
+</Project>

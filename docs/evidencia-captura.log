@@ -1,0 +1,131 @@
+EtwProbe - consumo de red por proceso (ETW: Microsoft-Windows-Kernel-Network)
+Inicio : 2026-12-13 22:02:18
+Equipo : DESKTOP-TR29B5J   SO: Microsoft Windows NT 10.0.18363.0
+Duracion: 20s   Top: 8 procesos
+Log    : E:\Desarrollos de software\En Proceso\Bandwidth Monitor\prototype\EtwProbe\out\probe.log
+Tarjetas contadas: Ethernet (100 Mbps)
+======================================================================================================================
+Sesion ETW iniciada. Midiendo...
+
+[  1s]  TARJETA  Rx      0 B/s  Tx      0 B/s   |   ETW  Rx      0 B/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+
+[  2s]  TARJETA  Rx      0 B/s  Tx      0 B/s   |   ETW  Rx      0 B/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+
+[  3s]  TARJETA  Rx    544 B/s  Tx    139 B/s   |   ETW  Rx      0 B/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+
+[  4s]  TARJETA  Rx  6.91 KB/s  Tx    824 B/s   |   ETW  Rx      0 B/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+
+[  5s]  TARJETA  Rx   263 KB/s  Tx 11.90 KB/s   |   ETW  Rx  6.96 KB/s  Tx    293 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                 6.47 KB/s      262 B/s
+  1812  svchost                             Microsoft Corporation                   502 B/s       31 B/s
+
+[  6s]  TARJETA  Rx   273 KB/s  Tx 12.25 KB/s   |   ETW  Rx   167 KB/s  Tx    238 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  167 KB/s      238 B/s
+
+[  7s]  TARJETA  Rx   380 KB/s  Tx 19.74 KB/s   |   ETW  Rx   334 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  334 KB/s        0 B/s
+
+[  8s]  TARJETA  Rx   457 KB/s  Tx 26.77 KB/s   |   ETW  Rx   262 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  262 KB/s        0 B/s
+
+[  9s]  TARJETA  Rx   464 KB/s  Tx 26.65 KB/s   |   ETW  Rx   314 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  314 KB/s        0 B/s
+
+[ 10s]  TARJETA  Rx   478 KB/s  Tx 26.78 KB/s   |   ETW  Rx   529 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  529 KB/s        0 B/s
+
+[ 11s]  TARJETA  Rx   491 KB/s  Tx 22.90 KB/s   |   ETW  Rx   453 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  453 KB/s        0 B/s
+
+[ 12s]  TARJETA  Rx   510 KB/s  Tx  9.07 KB/s   |   ETW  Rx   535 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  535 KB/s        0 B/s
+
+[ 13s]  TARJETA  Rx   509 KB/s  Tx  9.12 KB/s   |   ETW  Rx   485 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  485 KB/s        0 B/s
+  1812  svchost                             Microsoft Corporation                   122 B/s        0 B/s
+
+[ 14s]  TARJETA  Rx   347 KB/s  Tx  6.17 KB/s   |   ETW  Rx   482 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  482 KB/s        0 B/s
+
+[ 15s]  TARJETA  Rx   383 KB/s  Tx  7.81 KB/s   |   ETW  Rx   328 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  328 KB/s        0 B/s
+
+[ 16s]  TARJETA  Rx   346 KB/s  Tx 14.40 KB/s   |   ETW  Rx   402 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  402 KB/s        0 B/s
+
+[ 17s]  TARJETA  Rx   426 KB/s  Tx 15.38 KB/s   |   ETW  Rx   329 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  329 KB/s        0 B/s
+
+[ 18s]  TARJETA  Rx   167 KB/s  Tx  3.16 KB/s   |   ETW  Rx   361 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  361 KB/s        0 B/s
+
+[ 19s]  TARJETA  Rx      0 B/s  Tx     46 B/s   |   ETW  Rx   318 KB/s  Tx      0 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                  318 KB/s        0 B/s
+
+[ 20s]  TARJETA  Rx    167 B/s  Tx      0 B/s   |   ETW  Rx    171 B/s  Tx    101 B/s
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  3084  svchost                             Microsoft Corporation                   171 B/s      101 B/s
+
+======================================================================================================================
+RESUMEN (20.5s de captura, 1,271 eventos ETW)
+----------------------------------------------------------------------------------------------------------------------
+Tarjeta de red      : Rx      5.37 MB   Tx       213 KB
+Atribuido a procesos: Rx      5.18 MB   Tx        632 B
+Cobertura ETW       : Rx        96.4%   Tx         0.3%
+Loopback (excluido): Rx      2.03 KB   Tx      2.03 KB
+  (ETW mide bytes IP sin loopback; la tarjeta suma cabeceras de enlace, por eso ETW queda algo por debajo)
+
+TOP PROCESOS POR TRAFICO ACUMULADO
+   PID  Proceso                             Editor                                Recepcion        Envio
+----------------------------------------------------------------------------------------------------------------------
+  1408  powershell                          Microsoft Corporation                 5.18 MB/s      500 B/s
+  1812  svchost                             Microsoft Corporation                   624 B/s       31 B/s
+  3084  svchost                             Microsoft Corporation                   171 B/s      101 B/s
+
+DETALLE POR EJECUTABLE (nombre, ruta y firma)
+----------------------------------------------------------------------------------------------------------------------
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE
+    editor : Microsoft Corporation   |   producto: Sistema operativo Microsoft® Windows®   |   version: 10.0.18362.2394 (WinBuild.160101.0800)
+    firma  : firma de catalogo   |   Rx 5.18 MB   Tx 500 B
+C:\Windows\system32\svchost.exe
+    editor : Microsoft Corporation   |   producto: Sistema operativo Microsoft® Windows®   |   version: 10.0.18362.2394 (WinBuild.160101.0800)
+    firma  : firma Authenticode   |   Rx 795 B   Tx 132 B

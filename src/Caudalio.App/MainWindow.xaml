@@ -1,0 +1,125 @@
+<Window x:Class="Caudalio.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Caudalio.App.Views"
+        Title="Caudalio"
+        Icon="app.ico"
+        Width="1260" Height="840"
+        MinWidth="1040" MinHeight="700"
+        Background="{StaticResource WindowBrush}"
+        FontFamily="{StaticResource UiFont}"
+        FontSize="13"
+        UseLayoutRounding="True"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="204" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Barra lateral -->
+        <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,18,12,14">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,22">
+                    <Border Width="4" Height="34" CornerRadius="2" Background="{StaticResource RxBrush}" Margin="0,0,10,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Caudalio" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="Tráfico por proceso" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Text="v1.0.0 · Administrador"
+                           FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0" />
+
+                <ListBox Style="{StaticResource NavList}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
+                    <ListBoxItem Content="En vivo" />
+                    <ListBoxItem Content="Histórico" />
+                    <ListBoxItem Content="Red local" />
+                    <ListBoxItem Content="Velocidad" />
+                    <ListBoxItem Content="Límites" />
+                    <ListBoxItem Content="Ajustes" />
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Contenido -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Barra superior con totales -->
+            <Border Grid.Row="0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="22,12">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Margin="0,0,30,0" MinWidth="150">
+                            <TextBlock Text="DESCARGA" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{Binding Live.DownText}" FontSize="22" FontWeight="SemiBold"
+                                       Foreground="{StaticResource RxBrush}" />
+                            <TextBlock Text="{Binding Live.DownSessionText}" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,30,0" MinWidth="150">
+                            <TextBlock Text="SUBIDA" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{Binding Live.UpText}" FontSize="22" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TxBrush}" />
+                            <TextBlock Text="{Binding Live.UpSessionText}" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+
+                        <StackPanel VerticalAlignment="Center" Margin="0,6,0,0">
+                            <TextBlock Text="{Binding Live.UptimeText}" FontSize="13" />
+                            <TextBlock Text="{Binding Live.LinkText}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                       TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="{Binding Live.PauseLabel}" Style="{StaticResource GhostButton}"
+                                Margin="0,0,8,0" Click="OnPauseClick" />
+                        <Button Content="Limpiar" Style="{StaticResource GhostButton}" Click="OnClearClick" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Vistas -->
+            <TabControl Grid.Row="1" Style="{StaticResource ContentTabs}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
+                <TabItem><views:LiveView DataContext="{Binding Live}" /></TabItem>
+                <TabItem><views:HistoryView DataContext="{Binding History}" /></TabItem>
+                <TabItem><views:LanView DataContext="{Binding Lan}" /></TabItem>
+                <TabItem><views:SpeedView DataContext="{Binding Speed}" /></TabItem>
+                <TabItem><views:LimitsView DataContext="{Binding Limits}" /></TabItem>
+                <TabItem><views:SettingsView x:Name="SettingsPage" DataContext="{Binding Settings}" /></TabItem>
+            </TabControl>
+
+            <!-- Barra de estado -->
+            <Grid Grid.Row="2" Margin="22,0,22,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="{Binding Live.StatusText}" FontSize="11"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+
+                <TextBlock Grid.Column="1" Text="{Binding Live.FaultText}" FontSize="11"
+                           Foreground="{StaticResource BadBrush}" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Live.HasFault}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

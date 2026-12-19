@@ -1,0 +1,74 @@
+name: Informe de error
+description: Algo no funciona como debería
+title: "[Bug] "
+labels: ["bug", "triaje"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por informar. Para problemas de **seguridad** no uses este formulario:
+        sigue [SECURITY.md](https://github.com/jmarc9901/caudalio/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Caudalio
+      description: Aparece en Ajustes > Acerca de, o en el nombre del ejecutable/instalador.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Versión de Windows
+      placeholder: "Windows 11 23H2 x64"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Forma de uso
+      options:
+        - Instalador (Caudalio-Setup)
+        - Portable (Caudalio.exe)
+        - Compilado desde el código
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abrir Caudalio
+        2. Ir a la sección ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Resultado real
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Registro o capturas
+      description: |
+        Pega las líneas relevantes de `%LOCALAPPDATA%\Caudalio\app.log` o adjunta capturas.
+        Revisa que no haya datos personales antes de publicarlo.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones previas
+      options:
+        - label: He buscado issues parecidos antes de abrir este.
+          required: true
+        - label: Uso la última versión publicada.
+          required: true

@@ -1,0 +1,122 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
+      SIGNING_PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
+      SIGNING_TIMESTAMP_URL: ${{ vars.SIGNING_TIMESTAMP_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Comprobar que la etiqueta coincide con la version del proyecto
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          [xml]$project = Get-Content "src/Caudalio.App/Caudalio.App.csproj"
+          $projectVersion = @($project.Project.PropertyGroup.Version)[0]
+          if ($version -ne $projectVersion) {
+            throw "La etiqueta $tag no coincide con <Version>$projectVersion</Version> en Caudalio.App.csproj"
+          }
+          "Version verificada: $version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Restaurar y compilar
+        run: |
+          dotnet restore Caudalio.sln --nologo
+          dotnet build Caudalio.sln -c Release --no-restore --nologo
+
+      - name: Pruebas unitarias
+        run: >
+          dotnet test tests/Caudalio.Core.Tests/Caudalio.Core.Tests.csproj
+          -c Release --no-build --nologo
+
+      - name: Publicar ejecutable portable
+        run: >
+          dotnet publish src/Caudalio.App/Caudalio.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none -p:DebugSymbols=false
+          -o dist --nologo
+
+      - name: Firmar ejecutable (opcional)
+        if: ${{ env.SIGNING_PFX_BASE64 != '' }}
+        shell: pwsh
+        run: ./scripts/sign.ps1 -Path dist/Caudalio.exe
+
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Generar instalador
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "No se encontro ISCC.exe" }
+          & $iscc "installer\Caudalio.iss" "/DMyAppVersion=$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup fallo" }
+
+      - name: Firmar instalador (opcional)
+        if: ${{ env.SIGNING_PFX_BASE64 != '' }}
+        shell: pwsh
+        run: ./scripts/sign.ps1 -Path "dist/Caudalio-Setup-$env:VERSION.exe"
+
+      - name: Empaquetar ZIP y calcular SHA-256
+        shell: pwsh
+        run: |
+          $version = $env:VERSION
+          $zip = "dist/Caudalio-$version-win-x64.zip"
+          $stage = Join-Path $env:RUNNER_TEMP "caudalio-package"
+          $folder = Join-Path $stage "Caudalio-$version"
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          Copy-Item "dist/Caudalio.exe", "dist/LEEME.txt", "LICENSE" -Destination $folder
+          Compress-Archive -Path $folder -DestinationPath $zip -CompressionLevel Optimal
+
+          $files = @("dist/Caudalio.exe", $zip, "dist/Caudalio-Setup-$version.exe")
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path $file -Leaf)"
+          }
+          $lines | Set-Content "dist/SHA256SUMS.txt" -Encoding ascii
+          Get-Content "dist/SHA256SUMS.txt"
+
+      - name: Publicar release en GitHub
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $env:VERSION
+          $assets = @(
+            "dist/Caudalio.exe",
+            "dist/Caudalio-Setup-$version.exe",
+            "dist/Caudalio-$version-win-x64.zip",
+            "dist/SHA256SUMS.txt"
+          )
+          gh release create $tag $assets --title "Caudalio $version" --generate-notes --latest

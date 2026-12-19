@@ -1,0 +1,8 @@
+# Propietario y revisor por defecto de todo el repositorio
+* @jmarc9901
+
+# Archivos sensibles: workflows, scripts de firma y configuración del repositorio
+/.github/ @jmarc9901
+/scripts/ @jmarc9901
+/installer/ @jmarc9901
+/SECURITY.md @jmarc9901

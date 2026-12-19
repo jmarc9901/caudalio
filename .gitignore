@@ -1,0 +1,52 @@
+# Compilados y artefactos
+bin/
+obj/
+artifacts/
+TestResults/
+*.trx
+coverage*.xml
+coverage*.cobertura.xml
+
+# Salidas de publicacion (se generan con scripts/build.ps1 o dotnet publish)
+dist/*.exe
+dist/*.zip
+dist/*.msi
+dist/*.sha256
+dist/SHA256SUMS.txt
+dist/LEEME.txt.bak
+*.pdb
+*.nupkg
+*.snupkg
+
+# Logs de ejecucion del prototipo
+prototype/**/out/*.log
+
+# IDE y sistema
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+Thumbs.db
+Desktop.ini
+
+# Secretos y certificados (nunca subir a git)
+*.pfx
+*.p12
+*.pvk
+*.key
+*.snk
+*.cer
+*.crt
+*.pem
+.env
+.env.*
+secrets/
+
+# Datos locales de la aplicacion
+history.db
+history.db-*
+app.log
+settings.json
+oui-prefixes.txt

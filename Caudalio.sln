@@ -1,0 +1,52 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8791132A-207D-4606-A57F-880BFA6A8ADE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Caudalio.Core", "src\Caudalio.Core\Caudalio.Core.csproj", "{C2DF48D0-2F72-4BF3-9695-5293CB7BAAD3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Caudalio.App", "src\Caudalio.App\Caudalio.App.csproj", "{BFCE45EC-33AD-4E12-A733-FFDC74A43174}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype", "prototype", "{9B14D472-B5A1-4C30-84FF-39DB174CC93E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EtwProbe", "prototype\EtwProbe\EtwProbe.csproj", "{BA65A1A5-8853-4D3E-BAFC-BE92E006940E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{28EC97F2-9702-4A1F-9905-C5C7D912BC90}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Caudalio.Core.Tests", "tests\Caudalio.Core.Tests\Caudalio.Core.Tests.csproj", "{2AC2D293-26BB-40B8-A6D7-B85221408F94}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C2DF48D0-2F72-4BF3-9695-5293CB7BAAD3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2DF48D0-2F72-4BF3-9695-5293CB7BAAD3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2DF48D0-2F72-4BF3-9695-5293CB7BAAD3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2DF48D0-2F72-4BF3-9695-5293CB7BAAD3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BFCE45EC-33AD-4E12-A733-FFDC74A43174}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BFCE45EC-33AD-4E12-A733-FFDC74A43174}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BFCE45EC-33AD-4E12-A733-FFDC74A43174}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BFCE45EC-33AD-4E12-A733-FFDC74A43174}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BA65A1A5-8853-4D3E-BAFC-BE92E006940E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BA65A1A5-8853-4D3E-BAFC-BE92E006940E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BA65A1A5-8853-4D3E-BAFC-BE92E006940E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BA65A1A5-8853-4D3E-BAFC-BE92E006940E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2AC2D293-26BB-40B8-A6D7-B85221408F94}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2AC2D293-26BB-40B8-A6D7-B85221408F94}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2AC2D293-26BB-40B8-A6D7-B85221408F94}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2AC2D293-26BB-40B8-A6D7-B85221408F94}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{C2DF48D0-2F72-4BF3-9695-5293CB7BAAD3} = {8791132A-207D-4606-A57F-880BFA6A8ADE}
+		{BFCE45EC-33AD-4E12-A733-FFDC74A43174} = {8791132A-207D-4606-A57F-880BFA6A8ADE}
+		{BA65A1A5-8853-4D3E-BAFC-BE92E006940E} = {9B14D472-B5A1-4C30-84FF-39DB174CC93E}
+		{2AC2D293-26BB-40B8-A6D7-B85221408F94} = {28EC97F2-9702-4A1F-9905-C5C7D912BC90}
+	EndGlobalSection
+EndGlobal
