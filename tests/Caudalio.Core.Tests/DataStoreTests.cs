@@ -31,7 +31,12 @@ public sealed class DataStoreTests : IDisposable
 
     private void SeedHistory()
     {
-        DateTime t0 = DateTime.Now.AddMinutes(-5);
+        // Anclar los ticks al segundo 10 de un minuto para que ambos caigan
+        // siempre en el mismo intervalo de 60 s de GetTimeline, sea cual sea
+        // el segundo en que se ejecute la prueba.
+        DateTime now = DateTime.Now;
+        DateTime t0 = new DateTime(
+            now.Year, now.Month, now.Day, now.Hour, now.Minute, 10, now.Kind).AddMinutes(-5);
         DateTime t1 = t0.AddSeconds(1);
 
         using var writer = new TrafficDatabase(DbPath, TimeSpan.FromDays(30));
