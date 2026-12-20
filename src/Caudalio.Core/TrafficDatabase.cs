@@ -59,8 +59,14 @@ public sealed class TrafficDatabase : IDisposable
         Purge();
 
         _insertTick = _connection.CreateCommand();
-        _insertTick.CommandText =
-            "INSERT INTO ticks (ts, nic_rx, nic_tx, etw_rx, etw_tx) VALUES ($ts, $nr, $nt, $er, $et);";
+        _insertTick.CommandText = """
+            INSERT INTO ticks (ts, nic_rx, nic_tx, etw_rx, etw_tx) VALUES ($ts, $nr, $nt, $er, $et)
+            ON CONFLICT(ts) DO UPDATE SET
+                nic_rx = excluded.nic_rx,
+                nic_tx = excluded.nic_tx,
+                etw_rx = excluded.etw_rx,
+                etw_tx = excluded.etw_tx;
+            """;
         _insertTick.Parameters.Add("$ts", SqliteType.Integer);
         _insertTick.Parameters.Add("$nr", SqliteType.Integer);
         _insertTick.Parameters.Add("$nt", SqliteType.Integer);

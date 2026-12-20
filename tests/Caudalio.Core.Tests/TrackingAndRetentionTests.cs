@@ -39,6 +39,38 @@ public sealed class TrafficDatabaseTests : IDisposable
     }
 
     [Fact]
+    public void Record_SameTimestampTwice_UpdatesTotalsInsteadOfFailing()
+    {
+        DateTime ts = DateTime.Now.AddSeconds(-5);
+
+        using (var db = new TrafficDatabase(DbPath, TimeSpan.FromDays(7)))
+        {
+            db.Record(new MonitorTick
+            {
+                Timestamp = ts,
+                IntervalSeconds = 1,
+                NicRx = 100,
+                NicTx = 10,
+                Processes = new[] { new ProcessTraffic(1, "a.exe", null, "-", SignatureState.Unsigned, 100, 10) }
+            });
+            db.Record(new MonitorTick
+            {
+                Timestamp = ts,
+                IntervalSeconds = 1,
+                NicRx = 250,
+                NicTx = 25,
+                Processes = new[] { new ProcessTraffic(1, "a.exe", null, "-", SignatureState.Unsigned, 250, 25) }
+            });
+        }
+
+        using var store = new DataStore(DbPath);
+        (long down, long up, long ticks) = store.GetTotals(ts.AddSeconds(-1), ts.AddSeconds(1));
+        Assert.Equal(250, down);
+        Assert.Equal(25, up);
+        Assert.Equal(1, ticks);
+    }
+
+    [Fact]
     public void OpeningWithShorterRetention_PurgesOldRows()
     {
         DateTime old = DateTime.Now.AddDays(-10);

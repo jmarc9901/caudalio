@@ -330,11 +330,14 @@ public partial class App : Application
                 }
 
                 // Captura extra: Ajustes desplazado hasta la tarjeta «Acerca de».
-                // Se espera lo suficiente para que termine la comprobacion de actualizaciones.
+                // Se espera (hasta 25 s) a que termine la comprobacion de actualizaciones
+                // iniciada al abrir Ajustes, para no capturar el texto "Buscando...".
                 shell.SelectedIndex = names.Length - 1;
-                await Task.Delay(2000);
+                for (int wait = 0; wait < 100 && !shell.Settings.CanCheckUpdates; wait++)
+                    await Task.Delay(250);
+                await Task.Delay(300);
                 window.PrepareAboutCapture();
-                await Task.Delay(500);
+                await Task.Delay(400);
                 window.UpdateLayout();
                 Capture(window, Path.Combine(targetPath, $"ui-{names.Length + 1:00}-acerca.png"));
             }

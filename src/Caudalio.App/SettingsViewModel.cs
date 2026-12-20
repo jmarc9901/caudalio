@@ -12,7 +12,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
 
     private readonly AppServices _services;
 
-    public const string AppVersion = "1.0.0";
+    /// <summary>Version leida del ensamblado (unica fuente: Directory.Build.props).</summary>
+    public static string AppVersion { get; } = ReadAppVersion();
 
     private readonly UpdateChecker _updates = new();
 
@@ -229,7 +230,6 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
 
         CanCheckUpdates = false;
         UpdateStatus = "Buscando actualizaciones...";
-        Raise(nameof(CanCheckUpdates));
 
         try
         {
@@ -238,6 +238,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
             if (info is null)
             {
                 UpdateAvailable = false;
+                UpdateActionText = "";
                 _updateTargetUrl = null;
                 UpdateStatus = $"Tienes la última versión ({AppVersion}).";
             }
@@ -257,6 +258,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         catch (Exception ex)
         {
             UpdateAvailable = false;
+            UpdateActionText = "";
             _updateTargetUrl = null;
             UpdateStatus = silent
                 ? "No se pudo comprobar si hay actualizaciones (revisa tu conexión)."
@@ -265,7 +267,6 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         finally
         {
             CanCheckUpdates = true;
-            Raise(nameof(CanCheckUpdates));
         }
     }
 
@@ -287,6 +288,14 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         {
             Message = "No se pudo abrir el navegador: " + ex.Message;
         }
+    }
+
+    private static string ReadAppVersion()
+    {
+        Version? version = typeof(SettingsViewModel).Assembly.GetName().Version;
+        return version is null
+            ? "0.0.0"
+            : $"{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}";
     }
 
     private static Version ParseVersion(string text) =>

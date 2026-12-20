@@ -30,7 +30,7 @@
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock DockPanel.Dock="Bottom" Text="v1.0.0 · Administrador"
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding VersionFooter}"
                            FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0" />
 
                 <ListBox Style="{StaticResource NavList}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">

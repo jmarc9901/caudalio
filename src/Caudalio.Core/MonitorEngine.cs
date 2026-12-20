@@ -150,7 +150,17 @@ public sealed class MonitorEngine : IDisposable
                 LoopbackTx = (long)(snapshot.LoopbackUp / seconds)
             };
 
-            _database?.Record(tick);
+            // Un fallo del disco no debe congelar la vista en vivo: se avisa y se
+            // sigue publicando la muestra en memoria.
+            try
+            {
+                _database?.Record(tick);
+            }
+            catch (Exception ex)
+            {
+                Faulted?.Invoke(this, ex);
+            }
+
             Tick?.Invoke(this, tick);
         }
         catch (Exception ex)

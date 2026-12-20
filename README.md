@@ -36,9 +36,9 @@ Windows y aviso de actualizaciones.
 
 | Archivo | Para qué sirve |
 |---|---|
-| `Caudalio-Setup-1.0.0.exe` | Instalador (Inno Setup): copia el programa en `Archivos de programa`, crea accesos directos y permite iniciar con Windows |
+| `Caudalio-Setup-1.0.1.exe` | Instalador (Inno Setup): copia el programa en `Archivos de programa`, crea accesos directos y permite iniciar con Windows |
 | `Caudalio.exe` | Versión portable autocontenida (win-x64, .NET 8 incluido): no hace falta instalar nada |
-| `Caudalio-1.0.0-win-x64.zip` | Carpeta portable con `Caudalio.exe`, `LEEME.txt` y `LICENSE` |
+| `Caudalio-1.0.1-win-x64.zip` | Carpeta portable con `Caudalio.exe`, `LEEME.txt` y `LICENSE` |
 | `SHA256SUMS.txt` | Hashes SHA-256 para comprobar la descarga |
 
 ```powershell
@@ -195,14 +195,14 @@ dotnet publish src\Caudalio.App\Caudalio.App.csproj `
   -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false `
   -o dist
 
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\Caudalio.iss /DMyAppVersion=1.0.0
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\Caudalio.iss /DMyAppVersion=1.0.1
 ```
 
 Resultado en `dist\`:
 
 - `Caudalio.exe` (unos 74 MB comprimido, autocontenido).
-- `Caudalio-Setup-1.0.0.exe` (instalador, unos 69 MB).
-- `Caudalio-1.0.0-win-x64.zip` (portable con LEEME y licencia).
+- `Caudalio-Setup-1.0.1.exe` (instalador, unos 69 MB).
+- `Caudalio-1.0.1-win-x64.zip` (portable con LEEME y licencia).
 - `SHA256SUMS.txt`.
 
 `dist\*.exe` y `dist\*.zip` están en `.gitignore`: los binarios se publican como
@@ -210,29 +210,34 @@ assets del release, no en el historial de git.
 
 ### Pruebas
 
-`tests\Caudalio.Core.Tests` usa xUnit y cubre 91 casos del motor sin UI:
-ajustes, nombres de directivas QoS, análisis OUI/ARP/NBSTAT, detección de
-loopback, histórico SQLite (totales, ranking, serie, CSV, límites, dispositivos,
-velocidad, purga y borrado), comparación de versiones y modelos.
+`tests\Caudalio.Core.Tests` usa xUnit y cubre 95 casos del motor sin UI:
+ajustes, directivas QoS (incluidos nombres, scripts y variables de entorno),
+análisis OUI/ARP/NBSTAT, detección de loopback, histórico SQLite (totales,
+ranking, serie, CSV escapado, límites, dispositivos, velocidad, purga y
+borrado), comparación de versiones y modelos.
 
 ### Integración continua y releases
 
 - `.github/workflows/ci.yml`: en cada push a `main` y en cada pull request
-  restaura, compila en Release, ejecuta las 91 pruebas, publica el ejecutable y
+  restaura, compila en Release, ejecuta las 95 pruebas, publica el ejecutable y
   lo sube como artefacto.
 - `.github/workflows/release.yml`: al empujar una etiqueta `v*` comprueba que la
-  etiqueta coincide con `<Version>` del proyecto, repite pruebas, firma si hay
-  certificado, genera instalador, ZIP y hashes, y crea el release de GitHub con
-  `Caudalio.exe`, `Caudalio-Setup-<versión>.exe`, el ZIP y `SHA256SUMS.txt`.
+  etiqueta coincide con `<Version>` de `Directory.Build.props`, repite pruebas,
+  firma si hay certificado, genera instalador, ZIP y hashes, y crea el release de
+  GitHub con `Caudalio.exe`, `Caudalio-Setup-<versión>.exe`, el ZIP y
+  `SHA256SUMS.txt`.
 
 Para publicar una versión nueva:
 
 ```powershell
-# 1. Subir <Version> en src\Caudalio.App\Caudalio.App.csproj y actualizar CHANGELOG.md
+# 1. Subir <Version> en Directory.Build.props y actualizar CHANGELOG.md
 # 2. Confirmar y etiquetar
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
+
+`Directory.Build.props` es la única fuente de la versión: de ahí la heredan los
+proyectos, la barra lateral, «Acerca de», el instalador y el workflow de release.
 
 ---
 
@@ -281,13 +286,13 @@ Sirven para verificar una instalación o una compilación sin intervención manu
 
 ---
 
-## Verificación realizada (v1.0)
+## Verificación realizada (v1.0.1)
 
 | Prueba | Resultado |
 |---|---|
 | Compilación Release | 0 errores, 0 advertencias |
-| Pruebas unitarias | 91 superadas, 0 fallidas |
-| Smoke del motor (8 s) | 7 ticks, histórico escrito, código 0 |
+| Pruebas unitarias | 95 superadas, 0 fallidas |
+| Smoke del motor (6 s) | 5 ticks, histórico escrito, código 0 |
 | Smoke de UI | 7 PNG renderizados (6 secciones + Acerca de), código 0 |
 | Instalador silencioso | Instala, registra desinstalador y desinstala sin restos |
 | Arranque normal del ejecutable publicado | Proceso vivo con bandeja y captura activa |
@@ -298,7 +303,8 @@ Sirven para verificar una instalación o una compilación sin intervención manu
 | QoS | Directiva `CAUD_*` aplicada, verificada y eliminada sobre `curl.exe` |
 | Arranque con Windows | Tarea `Caudalio` creada, activa y eliminada |
 | Histórico | Totales, ranking, serie y CSV correctos |
-| CI y release | Workflows en verde; release `v1.0.0` con ejecutable, instalador, ZIP y hashes |
+| Revisión final (v1.0.1) | QoS sin interpolación en PowerShell, versión única, CSV escapado y bloqueo de SQLite corregido |
+| CI y release | Workflows en verde; release `v1.0.1` con ejecutable, instalador, ZIP y hashes |
 
 Las capturas de `docs/ui-*.png` son renders reales del ejecutable publicado.
 
@@ -447,9 +453,10 @@ Caudalio/
 ├─ Caudalio.sln
 ├─ README.md / README.en.md
 ├─ CHANGELOG.md · SECURITY.md · CONTRIBUTING.md · LICENSE
+├─ Directory.Build.props            # Versión única del producto
 ├─ dist/
 │  ├─ Caudalio.exe                  # Ejecutable autocontenido (generado, no versionado)
-│  ├─ Caudalio-Setup-1.0.0.exe      # Instalador (generado, no versionado)
+│  ├─ Caudalio-Setup-1.0.1.exe      # Instalador (generado, no versionado)
 │  └─ LEEME.txt                     # Guía rápida incluida en el ZIP y el instalador
 ├─ docs/
 │  ├─ evidencia-captura.log         # Captura real del prototipo (fase 1)
@@ -498,7 +505,7 @@ Caudalio/
 │     ├─ app.ico                    # Icono del ejecutable y bandeja
 │     └─ app.manifest               # requireAdministrator
 ├─ tests/
-│  └─ Caudalio.Core.Tests/          # 91 pruebas xUnit del motor
+│  └─ Caudalio.Core.Tests/          # 95 pruebas xUnit del motor
 └─ prototype/
    └─ EtwProbe/                    # Prototipo congelado (fase 1)
 ```

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -11,6 +12,38 @@ namespace Caudalio.Core;
 /// </summary>
 public sealed class QosLimiter
 {
+    // Los valores externos (rutas, nombres) viajan por variables de entorno y
+    // nunca se interpolan en el texto del script de PowerShell. Asi una ruta con
+    // comillas tipograficas (que PowerShell 5.1 tambien interpreta como comillas)
+    // no puede romper el comando ni inyectar codigo.
+    internal const string NameEnv = "CAUDALIO_QOS_NAME";
+    internal const string MatchEnv = "CAUDALIO_QOS_MATCH";
+    internal const string RateEnv = "CAUDALIO_QOS_BPS";
+
+    private const string IsAvailableScript =
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
+        "if (Get-Command New-NetQosPolicy -ErrorAction SilentlyContinue) { 'YES' } else { 'NO' }";
+
+    private static readonly string RemoveScript = $"""
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+        Remove-NetQosPolicy -Name $env:{NameEnv} -Confirm:$false -ErrorAction Stop
+        Write-Output 'OK'
+        """;
+
+    private static readonly string ExistsScript = $$"""
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+        $policy = Get-NetQosPolicy -Name $env:{{NameEnv}} -ErrorAction SilentlyContinue
+        if ($policy) { 'YES' } else { 'NO' }
+        """;
+
+    private static readonly string CreatePolicyScript = $"""
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+        $ErrorActionPreference = 'Stop'
+        Remove-NetQosPolicy -Name $env:{NameEnv} -Confirm:$false -ErrorAction SilentlyContinue
+        New-NetQosPolicy -Name $env:{NameEnv} -AppPathNameMatchCondition $env:{MatchEnv} -ThrottleRateActionBitsPerSecond ([long]$env:{RateEnv}) -ErrorAction Stop | Out-Null
+        Write-Output 'OK'
+        """;
+
     /// <summary>Nombre estable de la directiva para una ruta concreta.</summary>
     public static string NameFor(string appPath)
     {
@@ -20,11 +53,8 @@ public sealed class QosLimiter
 
     public async Task<bool> IsAvailableAsync(CancellationToken ct)
     {
-        const string script =
-            "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
-            "if (Get-Command New-NetQosPolicy -ErrorAction SilentlyContinue) { 'YES' } else { 'NO' }";
-
-        (int code, string output) = await RunAsync(script, ct);
+        ProcessStartInfo info = BuildStartInfo(IsAvailableScript);
+        (int code, string output) = await RunAsync(info, ct);
         return code == 0 && output.Contains("YES", StringComparison.Ordinal);
     }
 
@@ -51,42 +81,43 @@ public sealed class QosLimiter
 
     public async Task<string?> RemoveAsync(string name, CancellationToken ct)
     {
-        string script = $@"
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-Remove-NetQosPolicy -Name '{Escape(name)}' -Confirm:$false -ErrorAction Stop
-Write-Output 'OK'";
-
-        (int code, string output) = await RunAsync(script, ct);
+        ProcessStartInfo info = BuildRemoveStartInfo(name);
+        (int code, string output) = await RunAsync(info, ct);
         return code == 0 ? null : FirstLines(output);
     }
 
     /// <summary>Comprueba que la directiva existe realmente en el sistema.</summary>
     public async Task<bool> ExistsAsync(string name, CancellationToken ct)
     {
-        string script = $@"
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$policy = Get-NetQosPolicy -Name '{Escape(name)}' -ErrorAction SilentlyContinue
-if ($policy) {{ 'YES' }} else {{ 'NO' }}";
-
-        (int code, string output) = await RunAsync(script, ct);
+        ProcessStartInfo info = BuildExistsStartInfo(name);
+        (int code, string output) = await RunAsync(info, ct);
         return code == 0 && output.Contains("YES", StringComparison.Ordinal);
     }
+
+    internal static ProcessStartInfo BuildCreatePolicyStartInfo(string name, string match, long bitsPerSecond) =>
+        BuildStartInfo(CreatePolicyScript, new Dictionary<string, string>
+        {
+            [NameEnv] = name,
+            [MatchEnv] = match,
+            [RateEnv] = bitsPerSecond.ToString(CultureInfo.InvariantCulture)
+        });
+
+    internal static ProcessStartInfo BuildRemoveStartInfo(string name) =>
+        BuildStartInfo(RemoveScript, new Dictionary<string, string> { [NameEnv] = name });
+
+    internal static ProcessStartInfo BuildExistsStartInfo(string name) =>
+        BuildStartInfo(ExistsScript, new Dictionary<string, string> { [NameEnv] = name });
 
     private static async Task<string?> CreatePolicyAsync(
         string name, string match, long bitsPerSecond, CancellationToken ct)
     {
-        string script = $@"
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$ErrorActionPreference = 'Stop'
-Remove-NetQosPolicy -Name '{Escape(name)}' -Confirm:$false -ErrorAction SilentlyContinue
-New-NetQosPolicy -Name '{Escape(name)}' -AppPathNameMatchCondition '{Escape(match)}' -ThrottleRateActionBitsPerSecond {bitsPerSecond} -ErrorAction Stop | Out-Null
-Write-Output 'OK'";
-
-        (int code, string output) = await RunAsync(script, ct);
+        ProcessStartInfo info = BuildCreatePolicyStartInfo(name, match, bitsPerSecond);
+        (int code, string output) = await RunAsync(info, ct);
         return code == 0 ? null : FirstLines(output);
     }
 
-    private static async Task<(int Code, string Output)> RunAsync(string script, CancellationToken ct)
+    private static ProcessStartInfo BuildStartInfo(
+        string script, IReadOnlyDictionary<string, string>? variables = null)
     {
         var info = new ProcessStartInfo("powershell.exe")
         {
@@ -105,6 +136,17 @@ Write-Output 'OK'";
         info.ArgumentList.Add("-Command");
         info.ArgumentList.Add(script);
 
+        if (variables is not null)
+        {
+            foreach ((string key, string value) in variables)
+                info.Environment[key] = value;
+        }
+
+        return info;
+    }
+
+    private static async Task<(int Code, string Output)> RunAsync(ProcessStartInfo info, CancellationToken ct)
+    {
         using Process? process = Process.Start(info);
         if (process is null)
             return (1, "No se pudo iniciar PowerShell.");
@@ -117,8 +159,6 @@ Write-Output 'OK'";
         string output = (await stdout + " " + await stderr).Trim();
         return (process.ExitCode, output);
     }
-
-    private static string Escape(string value) => value.Replace("'", "''");
 
     private static string FirstLines(string text)
     {

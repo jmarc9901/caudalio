@@ -17,6 +17,8 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         Settings = new SettingsViewModel(services);
     }
 
+    public string VersionFooter => $"v{SettingsViewModel.AppVersion} · Administrador";
+
     public LiveViewModel Live { get; }
     public HistoryViewModel History { get; }
     public LanViewModel Lan { get; }

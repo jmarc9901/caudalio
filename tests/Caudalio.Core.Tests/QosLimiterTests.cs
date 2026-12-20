@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using Xunit;
@@ -40,5 +41,42 @@ public sealed class QosLimiterTests
         Assert.NotEqual(
             QosLimiter.NameFor(@"C:\Apps\uno.exe"),
             QosLimiter.NameFor(@"C:\Apps\dos.exe"));
+    }
+
+    [Fact]
+    public void BuildCreatePolicyStartInfo_PassesUntrustedValuesViaEnvironment()
+    {
+        const string nasty = "C:\\Apps\\x\u2019 ; Set-Content -Path pwned.txt -Value 1 ; \u2019.exe";
+
+        ProcessStartInfo info = QosLimiter.BuildCreatePolicyStartInfo("CAUD_ABC123", nasty, 2_500_000);
+        string script = info.ArgumentList[info.ArgumentList.Count - 1];
+
+        Assert.Equal("CAUD_ABC123", info.Environment[QosLimiter.NameEnv]);
+        Assert.Equal(nasty, info.Environment[QosLimiter.MatchEnv]);
+        Assert.Equal("2500000", info.Environment[QosLimiter.RateEnv]);
+        Assert.DoesNotContain("CAUD_ABC123", script, StringComparison.Ordinal);
+        Assert.DoesNotContain(nasty, script, StringComparison.Ordinal);
+        Assert.Contains("$env:" + QosLimiter.NameEnv, script, StringComparison.Ordinal);
+        Assert.Contains("$env:" + QosLimiter.MatchEnv, script, StringComparison.Ordinal);
+        Assert.Contains("$env:" + QosLimiter.RateEnv, script, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildRemoveAndExistsStartInfo_UseNameFromEnvironment()
+    {
+        const string nasty = "CAUD_X'; Remove-Item C:\\ -Recurse; '";
+
+        foreach (ProcessStartInfo info in new[]
+                 {
+                     QosLimiter.BuildRemoveStartInfo(nasty),
+                     QosLimiter.BuildExistsStartInfo(nasty)
+                 })
+        {
+            string script = info.ArgumentList[info.ArgumentList.Count - 1];
+
+            Assert.Equal(nasty, info.Environment[QosLimiter.NameEnv]);
+            Assert.DoesNotContain(nasty, script, StringComparison.Ordinal);
+            Assert.Contains("$env:" + QosLimiter.NameEnv, script, StringComparison.Ordinal);
+        }
     }
 }

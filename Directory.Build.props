@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- Unica fuente de la version del producto: la usan los proyectos, la UI,
+       scripts/build.ps1, el instalador y el workflow de release. -->
+  <PropertyGroup>
+    <Version>1.0.1</Version>
+  </PropertyGroup>
+
+</Project>

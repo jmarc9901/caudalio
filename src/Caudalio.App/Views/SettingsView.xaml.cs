@@ -61,7 +61,7 @@ public partial class SettingsView : UserControl
             return;
 
         MessageBoxResult confirm = MessageBox.Show(
-            "Se borrarán el histórico de tráfico, los tests de velocidad y los dispositivos guardados.\n\n¿Continuar?",
+            "Se borrará el histórico de tráfico, los tests de velocidad y los dispositivos guardados.\n\n¿Continuar?",
             "Caudalio", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
 
         if (confirm == MessageBoxResult.Yes)

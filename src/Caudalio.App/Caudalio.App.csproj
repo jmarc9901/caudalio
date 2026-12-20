@@ -11,9 +11,6 @@
     <AssemblyName>Caudalio</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
     <Product>Caudalio</Product>
     <AssemblyTitle>Caudalio</AssemblyTitle>
     <Authors>Juan Marcos Bravo Medina (JMarc)</Authors>

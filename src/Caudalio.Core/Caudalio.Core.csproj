@@ -6,7 +6,6 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Caudalio.Core</RootNamespace>
     <AssemblyName>Caudalio.Core</AssemblyName>
-    <Version>1.0.0</Version>
     <Product>Caudalio</Product>
     <Authors>Juan Marcos Bravo Medina (JMarc)</Authors>
     <Company>Juan Marcos Bravo Medina (JMarc)</Company>

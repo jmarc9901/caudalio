@@ -27,8 +27,9 @@ Set-Location $root
 
 $appProject = "src\Caudalio.App\Caudalio.App.csproj"
 $testProject = "tests\Caudalio.Core.Tests\Caudalio.Core.Tests.csproj"
-$match = Select-String -Path $appProject -Pattern "<Version>([^<]+)</Version>" | Select-Object -First 1
-if (-not $match) { throw "No se encontro <Version> en $appProject" }
+$propsFile = "Directory.Build.props"
+$match = Select-String -Path $propsFile -Pattern "<Version>([^<]+)</Version>" | Select-Object -First 1
+if (-not $match) { throw "No se encontro <Version> en $propsFile" }
 $version = $match.Matches[0].Groups[1].Value
 
 Write-Host "== Caudalio $version ($Runtime, $Configuration) ==" -ForegroundColor Cyan

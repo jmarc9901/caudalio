@@ -1,9 +1,9 @@
 ; Instalador de Caudalio (Inno Setup 6)
-; Compilar con: ISCC.exe installer\Caudalio.iss /DMyAppVersion=1.0.0
+; Compilar con: ISCC.exe installer\Caudalio.iss /DMyAppVersion=1.0.1
 ; El ejecutable portable debe estar publicado antes en dist\Caudalio.exe.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 
 #define MyAppName "Caudalio"

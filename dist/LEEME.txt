@@ -1,5 +1,5 @@
-CAUDALIO 1.0
-============
+CAUDALIO 1.0.1
+==============
 
 Monitor de ancho de banda por proceso para Windows 10/11 (64 bits).
 De "caudal" (flujo) + I/O: mide cuanto entra y sale, quien lo consume y
@@ -19,7 +19,7 @@ QUE HACE
 
 INSTALACION
 -----------
-Instalador: ejecuta Caudalio-Setup-1.0.0.exe y sigue el asistente.
+Instalador: ejecuta Caudalio-Setup-1.0.1.exe y sigue el asistente.
 Portable: ejecuta Caudalio.exe directamente; no necesita instalar nada.
 
 COMO EMPEZAR

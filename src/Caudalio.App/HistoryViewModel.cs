@@ -41,6 +41,7 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
     private readonly DataStore _store;
     private int _selectedRangeIndex = 1;
     private bool _loading;
+    private bool _refreshPending;
 
     private string _totalDownText = "—";
     private string _totalUpText = "—";
@@ -96,38 +97,52 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
     public async Task RefreshAsync()
     {
         if (_loading)
+        {
+            // Si el rango cambia mientras se lee, se repite al terminar para no
+            // dejar en pantalla datos del rango anterior.
+            _refreshPending = true;
             return;
+        }
 
         _loading = true;
-        Message = "Leyendo histórico...";
 
         try
         {
-            var option = Options[Math.Clamp(_selectedRangeIndex, 0, Options.Length - 1)];
-            DateTime to = DateTime.Now;
-            DateTime from = to - option.Span;
-
-            var result = await Task.Run(() =>
+            do
             {
-                var totals = _store.GetTotals(from, to);
-                List<ProcessAggregate> top = _store.GetTopProcesses(from, to, 40).ToList();
-                List<TimelinePoint> timeline = _store.GetTimeline(from, to, option.Buckets).ToList();
-                double average = totals.Ticks > 0 ? (double)totals.Down / totals.Ticks : 0;
-                return (Totals: totals, Top: top, Timeline: timeline, Average: average);
-            });
+                _refreshPending = false;
+                Message = "Leyendo histórico...";
 
-            TotalDownText = Fmt.Size(result.Totals.Down);
-            TotalUpText = Fmt.Size(result.Totals.Up);
-            AverageText = Fmt.Rate(result.Average);
+                var option = Options[Math.Clamp(_selectedRangeIndex, 0, Options.Length - 1)];
+                DateTime to = DateTime.Now;
+                DateTime from = to - option.Span;
 
-            TopProcesses.Clear();
-            foreach (ProcessAggregate aggregate in result.Top)
-                TopProcesses.Add(new ProcessAggregateRow(aggregate));
+                var result = await Task.Run(() =>
+                {
+                    var totals = _store.GetTotals(from, to);
+                    List<ProcessAggregate> top = _store.GetTopProcesses(from, to, 40).ToList();
+                    List<TimelinePoint> timeline = _store.GetTimeline(from, to, option.Buckets).ToList();
+                    double average = totals.Ticks > 0 ? (double)totals.Down / totals.Ticks : 0;
+                    return (Totals: totals, Top: top, Timeline: timeline, Average: average);
+                });
 
-            TimelineUpdated?.Invoke(result.Timeline);
-            Message = result.Totals.Ticks == 0
-                ? "Todavía no hay datos en este rango."
-                : $"{result.Top.Count} aplicaciones · {result.Timeline.Count} {(result.Timeline.Count == 1 ? "intervalo" : "intervalos")}";
+                if (_refreshPending)
+                    continue;
+
+                TotalDownText = Fmt.Size(result.Totals.Down);
+                TotalUpText = Fmt.Size(result.Totals.Up);
+                AverageText = Fmt.Rate(result.Average);
+
+                TopProcesses.Clear();
+                foreach (ProcessAggregate aggregate in result.Top)
+                    TopProcesses.Add(new ProcessAggregateRow(aggregate));
+
+                TimelineUpdated?.Invoke(result.Timeline);
+                Message = result.Totals.Ticks == 0
+                    ? "Todavía no hay datos en este rango."
+                    : $"{result.Top.Count} aplicaciones · {result.Timeline.Count} {(result.Timeline.Count == 1 ? "intervalo" : "intervalos")}";
+            }
+            while (_refreshPending);
         }
         catch (Exception ex)
         {

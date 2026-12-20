@@ -1,8 +1,8 @@
 EtwProbe - consumo de red por proceso (ETW: Microsoft-Windows-Kernel-Network)
 Inicio : 2026-12-13 22:02:18
-Equipo : DESKTOP-TR29B5J   SO: Microsoft Windows NT 10.0.18363.0
+Equipo : PC de pruebas   SO: Microsoft Windows NT 10.0.18363.0
 Duracion: 20s   Top: 8 procesos
-Log    : E:\Desarrollos de software\En Proceso\Bandwidth Monitor\prototype\EtwProbe\out\probe.log
+Log    : prototype\EtwProbe\out\probe.log
 Tarjetas contadas: Ethernet (100 Mbps)
 ======================================================================================================================
 Sesion ETW iniciada. Midiendo...

@@ -183,9 +183,9 @@ public sealed class DataStore : IDisposable
                 DateTime stamp = DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(0)).LocalDateTime;
                 writer.Write(stamp.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
                 writer.Write(';');
-                writer.Write(reader.GetString(1));
+                writer.Write(EscapeCsv(reader.GetString(1)));
                 writer.Write(';');
-                writer.Write(reader.IsDBNull(2) ? "" : reader.GetString(2));
+                writer.Write(EscapeCsv(reader.IsDBNull(2) ? "" : reader.GetString(2)));
                 writer.Write(';');
                 writer.Write(reader.GetInt64(3).ToString(CultureInfo.InvariantCulture));
                 writer.Write(';');
@@ -195,6 +195,23 @@ public sealed class DataStore : IDisposable
 
             return rows;
         }
+    }
+
+    private static readonly char[] CsvSpecialChars = { ';', '"', '\r', '\n' };
+
+    /// <summary>
+    /// Escapa un campo CSV y neutraliza prefijos de formula para que Excel no
+    /// interprete como calculo un nombre de proceso o editor manipulado.
+    /// </summary>
+    internal static string EscapeCsv(string? value)
+    {
+        string text = value ?? "";
+        if (text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+            text = "'" + text;
+
+        return text.IndexOfAny(CsvSpecialChars) >= 0
+            ? "\"" + text.Replace("\"", "\"\"") + "\""
+            : text;
     }
 
     // ----------------------------------------------------------- dispositivos
@@ -420,15 +437,15 @@ public sealed class DataStore : IDisposable
             using SqliteCommand command = _connection.CreateCommand();
             command.CommandText = "DELETE FROM usage; DELETE FROM ticks; DELETE FROM speedtests; DELETE FROM devices;";
             command.ExecuteNonQuery();
-        }
 
-        try
-        {
-            Execute("VACUUM;");
-        }
-        catch
-        {
-            // si el motor esta escribiendo, el espacio se recupera en el siguiente arranque
+            try
+            {
+                Execute("VACUUM;");
+            }
+            catch
+            {
+                // si el motor esta escribiendo, el espacio se recupera en el siguiente arranque
+            }
         }
     }
 

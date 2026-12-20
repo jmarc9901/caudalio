@@ -3,6 +3,34 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.0.1] - 2026-12-20
+
+Revisión de seguridad y robustez posterior a la primera publicación.
+
+### Corregido
+
+- Las llamadas a QoS pasan el nombre, la ruta y la velocidad mediante variables
+  de entorno en lugar de interpolarlos en el script de PowerShell. Una ruta con
+  comillas tipográficas ya no rompe el comando ni permite inyectar código.
+- La versión se lee del ensamblado y se define solo en `Directory.Build.props`;
+  la barra lateral, «Acerca de», el instalador y el workflow de release dejan de
+  duplicar el número de versión.
+- La exportación CSV escapa separadores, comillas y prefijos de fórmula para
+  evitar columnas desplazadas e inyección de fórmulas en Excel.
+- El borrado del histórico ejecuta `VACUUM` dentro del bloqueo de la conexión
+  SQLite para no competir con otras consultas.
+- Un fallo al escribir en disco ya no impide publicar la muestra en la vista en
+  vivo, y dos ticks con la misma marca de tiempo actualizan la fila del histórico
+  en lugar de provocar un error.
+- El histórico y el test de velocidad descartan respuestas obsoletas al cambiar
+  de rango durante una carga o al cancelar un test.
+- La evidencia del prototipo ya no incluye el nombre del equipo ni la ruta local.
+
+### Pruebas
+
+- La suite pasa de 91 a 95 pruebas: scripts de QoS sin interpolación, CSV con
+  caracteres especiales y ticks con marca de tiempo repetida.
+
 ## [1.0.0] - 2026-12-19
 
 Primera versión pública de **Caudalio**.
@@ -47,4 +75,5 @@ Primera versión pública de **Caudalio**.
   equipo; no hay servicio Windows todavía.
 - El ejecutable no está firmado con un certificado comercial.
 
+[1.0.1]: https://github.com/jmarc9901/caudalio/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jmarc9901/caudalio/releases/tag/v1.0.0

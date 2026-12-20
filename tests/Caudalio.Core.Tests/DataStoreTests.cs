@@ -127,6 +127,29 @@ public sealed class DataStoreTests : IDisposable
     }
 
     [Fact]
+    public void ExportCsv_EscapesSeparatorsQuotesAndFormulaPrefixes()
+    {
+        DateTime now = DateTime.Now;
+        using (var writer = new TrafficDatabase(DbPath, TimeSpan.FromDays(30)))
+        {
+            writer.Record(Tick(now, 11, 22,
+                Proc("=cmd.exe", 10, 20, "Editor; \"raro\"", SignatureState.Unsigned),
+                Proc("normal.exe", 1, 2, "+SUM(A1)")));
+        }
+
+        using var store = new DataStore(DbPath);
+        string csv = Path.Combine(_dir, "escape.csv");
+
+        int rows = store.ExportCsv(now.AddMinutes(-1), now.AddMinutes(1), csv);
+
+        Assert.Equal(2, rows);
+        string[] lines = File.ReadAllLines(csv);
+        Assert.Equal(3, lines.Length);
+        Assert.Contains(";'=cmd.exe;\"Editor; \"\"raro\"\"\";10;20", lines.Single(l => l.Contains("cmd.exe")));
+        Assert.Contains(";normal.exe;'+SUM(A1);1;2", lines.Single(l => l.Contains("normal.exe")));
+    }
+
+    [Fact]
     public void Limits_SaveUpdateDelete()
     {
         using var store = new DataStore(DbPath);

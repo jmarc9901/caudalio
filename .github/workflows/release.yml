@@ -35,10 +35,10 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $version = $tag.TrimStart('v')
-          [xml]$project = Get-Content "src/Caudalio.App/Caudalio.App.csproj"
+          [xml]$project = Get-Content "Directory.Build.props"
           $projectVersion = @($project.Project.PropertyGroup.Version)[0]
           if ($version -ne $projectVersion) {
-            throw "La etiqueta $tag no coincide con <Version>$projectVersion</Version> en Caudalio.App.csproj"
+            throw "La etiqueta $tag no coincide con <Version>$projectVersion</Version> en Directory.Build.props"
           }
           "Version verificada: $version"
           "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

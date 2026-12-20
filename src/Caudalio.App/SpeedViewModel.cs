@@ -33,6 +33,7 @@ public sealed class SpeedViewModel : INotifyPropertyChanged
     private readonly AppSettings _settings;
 
     private CancellationTokenSource? _cancellation;
+    private int _runId;
     private bool _running;
     private double _progress;
     private string _phase = "Listo para medir la línea contra el servidor.";
@@ -120,7 +121,9 @@ public sealed class SpeedViewModel : INotifyPropertyChanged
         _running = true;
         Raise(nameof(StartLabel));
 
+        int runId = ++_runId;
         _cancellation = new CancellationTokenSource();
+        CancellationToken token = _cancellation.Token;
         Latency = "…";
         Jitter = "…";
         Down = "…";
@@ -131,6 +134,11 @@ public sealed class SpeedViewModel : INotifyPropertyChanged
 
         var progress = new Progress<SpeedProgress>(update =>
         {
+            // Un informe rezagado del hilo de red no debe pisar el estado de
+            // "Test cancelado" ni el de una ejecucion posterior.
+            if (runId != _runId || token.IsCancellationRequested)
+                return;
+
             double baseFraction;
             double span;
 
@@ -162,7 +170,7 @@ public sealed class SpeedViewModel : INotifyPropertyChanged
         try
         {
             var tester = new SpeedTester();
-            SpeedTestResult result = await tester.RunAsync(_settings, progress, _cancellation.Token);
+            SpeedTestResult result = await tester.RunAsync(_settings, progress, token);
 
             _store.SaveSpeedTest(result);
 

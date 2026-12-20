@@ -28,9 +28,9 @@ Latest release: <https://github.com/jmarc9901/caudalio/releases/latest>
 
 | Asset | Purpose |
 |---|---|
-| `Caudalio-Setup-1.0.0.exe` | Installer (Inno Setup): copies the app to Program Files, creates shortcuts, optional elevated logon task |
+| `Caudalio-Setup-1.0.1.exe` | Installer (Inno Setup): copies the app to Program Files, creates shortcuts, optional elevated logon task |
 | `Caudalio.exe` | Portable, self-contained win-x64 executable (.NET 8 bundled) |
-| `Caudalio-1.0.0-win-x64.zip` | Portable folder with `Caudalio.exe`, Spanish quick guide and license |
+| `Caudalio-1.0.1-win-x64.zip` | Portable folder with `Caudalio.exe`, Spanish quick guide and license |
 | `SHA256SUMS.txt` | SHA-256 checksums |
 
 The app requests elevation (UAC) at startup because the ETW kernel session
@@ -82,7 +82,7 @@ Requirements: Windows 10/11 x64, .NET 8 SDK and Inno Setup 6 (for the installer)
 dotnet test tests\Caudalio.Core.Tests\Caudalio.Core.Tests.csproj -c Release
 ```
 
-`scripts/build.ps1` runs the 91 xUnit tests, publishes `dist\Caudalio.exe`,
+`scripts/build.ps1` runs the 95 xUnit tests, publishes `dist\Caudalio.exe`,
 creates the portable ZIP, builds `dist\Caudalio-Setup-<version>.exe` with Inno
 Setup, optionally signs with `scripts\sign.ps1` (`-Sign`) and writes
 `dist\SHA256SUMS.txt`.
@@ -95,6 +95,7 @@ Setup, optionally signs with `scripts\sign.ps1` (`-Sign`) and writes
 - `src/Caudalio.App`: WPF UI (dark theme, six sections, tray icon, smoke
   modes).
 - `tests/Caudalio.Core.Tests`: unit tests for the engine.
+- `Directory.Build.props`: single source of the product version.
 - `installer/`, `scripts/`, `.github/workflows/`: packaging, CI and release
   automation.
 
